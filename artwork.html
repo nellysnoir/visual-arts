@@ -121,10 +121,12 @@
       <div class="modal-content">
         <span class="close-btn">&times;</span>
         <h3 style="margin-top: 0; color: #c5a059;">Inquire About This Print</h3>
-        <form action="https://formsubmit.co/nellyshemshenovi@gmail.com" method="POST">
+       <form id="inquireForm" action="https://formsubmit.co/nellyshemshenovi@gmail.com" method="POST">
           <input type="hidden" name="_subject" id="modalSubject" value="New Artwork Inquiry">
           <input type="hidden" name="_template" value="table">
           <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_ajax" value="true">
+
           
 
           <div class="form-group">
@@ -641,6 +643,72 @@
             modal.style.display = "none";
           }
         });
+        const inquireForm = document.getElementById('inquireForm');
+        const inquireModal = document.getElementById('inquireModal');
+        const inquireModalContent = inquireModal ? inquireModal.querySelector('.modal-content') : null;
+
+        if (inquireForm && inquireModalContent) {
+            const originalFormHTML = inquireForm.outerHTML;
+
+            function attachInquireSubmitHandler() {
+                const formEl = document.getElementById('inquireForm');
+                if (!formEl) return;
+
+                formEl.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    const submitBtn = formEl.querySelector('button[type="submit"]');
+                    const originalBtnText = submitBtn ? submitBtn.textContent : 'Send Inquiry';
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Sending...';
+                    }
+
+                    try {
+                        const formData = new FormData(formEl);
+                        const response = await fetch(formEl.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+
+                        formEl.outerHTML = `
+                            <div id="inquiryThankYou" style="text-align: center; padding: 24px 10px;">
+                                <div style="font-size: 28px; color: #c5a059; margin-bottom: 10px;">&#10003;</div>
+                                <h4 style="margin: 0 0 8px 0; color: #c5a059; font-size: 20px;">Thank You!</h4>
+                                <p style="margin: 0; color: #e5e5e5; font-size: 14px; line-height: 1.5;">
+                                    Your inquiry has been sent. Returning to the artwork page...
+                                </p>
+                            </div>
+                        `;
+
+                        setTimeout(() => {
+                            inquireModal.style.display = 'none';
+                            const thankYouEl = document.getElementById('inquiryThankYou');
+                            if (thankYouEl) {
+                                thankYouEl.outerHTML = originalFormHTML;
+                                attachInquireSubmitHandler();
+                            }
+                        }, 2500);
+                    } catch (err) {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = originalBtnText;
+                        }
+                        alert('Could not send your inquiry right now. Please try again.');
+                    }
+                });
+            }
+
+            attachInquireSubmitHandler();
+        }
+        
     </script>
 </body>
 </html>
