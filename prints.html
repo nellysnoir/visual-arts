@@ -45,7 +45,7 @@
         </div>
 
         <div class="prints-filter-bar">
-            <button class="filter-btn active" onclick="filterPrints('all', this)">All Editions (53)</button>
+            <button class="filter-btn active" onclick="filterPrints('all', this)">All Editions (58)</button>
             <button class="filter-btn" onclick="filterPrints('flora', this)">Botanical &amp; Flora</button>
             <button class="filter-btn" onclick="filterPrints('landscape', this)">Landscapes &amp; Coasts</button>
             <button class="filter-btn" onclick="filterPrints('noir', this)">Atmospheric &amp; Noir</button>
@@ -296,10 +296,10 @@
                 <a href="artwork.html?id=15">
                     <div class="print-image-wrap">
                         <span class="print-badge">Archival Print</span>
-                        <img src="images/painting16.webp" alt="Midnight Bloom in the Digital Forest" loading="lazy">
+                        <img src="images/painting16.webp" alt="Midnight Bloom in the Digital Forest II" loading="lazy">
                     </div>
                     <div class="print-info">
-                        <h3 class="print-title">Midnight Bloom in the Digital Forest</h3>
+                        <h3 class="print-title">Midnight Bloom in the Digital Forest II</h3>
                         <div class="print-meta-row">
                             <span class="print-price">from $1,020.00</span>
                             <span class="print-view-cta">View Details &rarr;</span>
@@ -978,9 +978,15 @@
 
     <script>
         function filterPrints(category, btn) {
+            const categoryMap = {
+                botanical: 'flora',
+                moody: 'noir'
+            };
             const cards = document.querySelectorAll('.print-card');
             cards.forEach(card => {
-                if (category === 'all' || card.dataset.category === category) {
+                const rawCategory = card.dataset.category;
+                const mappedCategory = categoryMap[rawCategory] || rawCategory;
+                if (category === 'all' || rawCategory === category || mappedCategory === category) {
                     card.style.display = 'flex';
                 } else {
                     card.style.display = 'none';
