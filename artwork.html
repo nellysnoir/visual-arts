@@ -622,7 +622,25 @@
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeZoomModal();
+            const inquireModalEl = document.getElementById('inquireModal');
+            const isInquireOpen = Boolean(inquireModalEl && window.getComputedStyle(inquireModalEl).display !== 'none');
+
+            if (e.key === 'Escape') {
+                closeZoomModal();
+                if (isInquireOpen) {
+                    inquireModalEl.style.display = 'none';
+                }
+                return;
+            }
+
+            const activeEl = document.activeElement;
+            const tagName = activeEl ? activeEl.tagName.toLowerCase() : '';
+            const isTypingField = tagName === 'input' || tagName === 'textarea' || tagName === 'select' || Boolean(activeEl && activeEl.isContentEditable);
+
+            if (isTypingField || isInquireOpen) {
+                return;
+            }
+
             if (e.key === 'ArrowLeft') window.location.href = 'artwork.html?id=' + prevIndex;
             if (e.key === 'ArrowRight') window.location.href = 'artwork.html?id=' + nextIndex;
         });
@@ -679,7 +697,10 @@
 
                     try {
                         const formData = new FormData(formEl);
-                        const response = await fetch(formEl.action, {
+                        const ajaxAction = formEl.action.includes('/ajax/')
+                            ? formEl.action
+                            : formEl.action.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
+                        const response = await fetch(ajaxAction, {
                             method: 'POST',
                             body: formData,
                             headers: {
@@ -687,7 +708,8 @@
                             }
                         });
 
-                        if (!response.ok) {
+                        const result = await response.json().catch(() => ({}));
+                        if (!response.ok || result.success === 'false' || result.success === false) {
                             throw new Error('Network response was not ok');
                         }
 

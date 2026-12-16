@@ -19,28 +19,30 @@
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/jpeg" href="logo.jpg">
     <style>
-        .viewer-main-container {
-            height: calc(100vh - 60px);
-            overflow: hidden;
-        }
-        .viewer-stage {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            height: 100%;
-            position: relative;
-        }
-        .viewer-stage-img-wrap {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            overflow: hidden;
-            max-height: calc(100vh - 180px);
+        @media (min-width: 861px) {
+            .viewer-main-container {
+                height: calc(100vh - 60px);
+                overflow: hidden;
+            }
+            .viewer-stage {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                height: 100%;
+                position: relative;
+            }
+            .viewer-stage-img-wrap {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                overflow: hidden;
+                max-height: calc(100vh - 180px);
+            }
         }
         .viewer-main-img {
             max-width: 100%;
@@ -57,7 +59,7 @@
         <a href="collections.html" class="viewer-back-link">&larr; Back to Collections</a>
         <div class="viewer-title-group">
             <h2>Natural Landscapes</h2>
-            <span class="viewer-counter" id="viewer-counter">01 / 16</span>
+            <span class="viewer-counter" id="viewer-counter">01 / 19</span>
         </div>
         <button class="viewer-close-btn" onclick="window.location.href='collections.html'" title="Close Viewer">&times;</button>
     </header>
@@ -127,19 +129,26 @@
                 };
                 sidebarThumbnails.appendChild(thumb);
             });
-            updateLightbox();
+            updateLightbox(true);
         }
 
-        function updateLightbox() {
-            mainImage.style.opacity = '0.3';
-            setTimeout(() => {
+        function updateLightbox(immediate = false) {
+            const applySlide = () => {
                 mainImage.src = images[currentIndex].src;
                 imageCaption.innerHTML = images[currentIndex].title;
+                mainImage.alt = imageCaption.textContent;
                 const paddedIndex = String(currentIndex + 1).padStart(2, '0');
                 const paddedTotal = String(images.length).padStart(2, '0');
                 viewerCounter.innerText = `${paddedIndex} / ${paddedTotal}`;
                 mainImage.style.opacity = '1';
-            }, 120);
+            };
+
+            if (immediate) {
+                applySlide();
+            } else {
+                mainImage.style.opacity = '0.3';
+                setTimeout(applySlide, 120);
+            }
 
             const thumbs = sidebarThumbnails.children;
             for (let i = 0; i < thumbs.length; i++) {
@@ -186,7 +195,7 @@
             }
         }, { passive: true });
 
-        window.onload = initLightbox;
+        document.addEventListener("DOMContentLoaded", initLightbox);
     </script>
 </body>
 </html>
